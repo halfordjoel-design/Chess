@@ -20,7 +20,7 @@ function packet(p){const d=new Uint8Array(35);d[0]=0x42;d[1]=0x21;
  d[34]=1;return d}  // 1 = halt if someone moves a piece by hand
 const write=d=>ch.writeValueWithResponse?ch.writeValueWithResponse(d):ch.writeValue(d);
 const say=t=>$("st").textContent=t;
-function draw(p){const m={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟",".":"·"};
+function draw(p){const m={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟",k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙",".":"·"};
  $("b").textContent=p.match(/.{8}/g).map(r=>[...r].map(c=>m[c]).join(" ")).join("\n")}
 async function show(p){draw(p);await write(packet(p))}
 const wait=async(s,id)=>{for(let i=0;i<s*10&&id==run;i++)await new Promise(r=>setTimeout(r,100))};
@@ -35,9 +35,9 @@ $("go").onclick=async()=>{if(!ch)return say("Connect the board first");const id=
  try{navigator.wakeLock&&await navigator.wakeLock.request("screen")}catch(e){}
  try{for(let n=+$("g").value;id==run;n=(n+1)%GAMES.length){const g=GAMES[n];$("g").value=n;
   say(g.name+": setting up");await show(START);await wait(30,id);
-  for(let i=0;i<g.pos.length&&id==run;i++){say(`${g.name} (${g.who}) — ${(i>>1)+1}${i&1?"...":"."} ${g.moves[i]}`);
+  for(let i=0;i<g.pos.length&&id==run;i++){say(`${g.name} (${g.who}) — ${i&1?"Black":"White"}: ${(i>>1)+1}${i&1?"...":"."} ${g.moves[i]}`);
    await show(g.pos[i]);await wait(+$("s").value,id)}
-  await wait(60,id)}}catch(e){run++;say("Stopped: "+e.message)}};
+  say(g.name+" finished. Next game in 15 seconds");await wait(15,id)}}catch(e){run++;say("Stopped: "+e.message)}};
 $("stop").onclick=async()=>{run++;say("Stopped");if(ch){const d=new Uint8Array(35);d[0]=0x42;d[1]=0x21;try{await write(d)}catch(e){}}};
 $("s").oninput=()=>$("sv").textContent=$("s").value;
 GAMES.forEach((g,i)=>$("g").add(new Option(g.name,i)));draw(START);
